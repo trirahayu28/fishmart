@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FishMart - Toko Ikan Online</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#172033}
+.app{max-width:430px;min-height:100vh;margin:auto;background:#fff;position:relative;padding-bottom:78px;box-shadow:0 0 24px #163b7020}
+header{padding:20px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800;color:#1769d2}.logo span{font-size:26px}
+.search{margin:8px 18px 16px;background:#f0f5ff;border-radius:14px;padding:13px;color:#78869c}
+.banner{margin:0 18px 20px;padding:22px;border-radius:18px;background:linear-gradient(120deg,#1266d5,#61a8ff);color:white;display:flex;align-items:center;justify-content:space-between;min-height:145px}
+.banner h2{margin:0 0 8px;font-size:23px}.banner p{margin:0 0 14px;font-size:13px}.banner .fish{font-size:66px}
+.pill{background:white;color:#1769d2;border:0;border-radius:20px;padding:9px 14px;font-weight:bold;cursor:pointer}
+.section{padding:0 18px;margin:18px 0}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section h3{margin:0;font-size:18px}.muted{color:#77849a;font-size:12px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cat{background:#eef4ff;border-radius:13px;text-align:center;padding:13px 4px;font-size:12px;cursor:pointer}.cat b{display:block;font-size:27px;margin-bottom:6px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.product{border:1px solid #e7edf6;border-radius:15px;overflow:hidden;background:white}.product .pic{height:110px;background:#eef4ff;display:grid;place-items:center;font-size:62px}.product .info{padding:10px}.product h4{margin:0 0 5px;font-size:14px}.price{font-weight:bold;color:#1769d2;font-size:14px}.add{float:right;border:0;background:#1769d2;color:#fff;border-radius:50%;width:28px;height:28px;font-size:19px;cursor:pointer}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);height:68px;background:#fff;border-top:1px solid #e6ebf3;display:flex;justify-content:space-around;align-items:center;z-index:5}
+nav button{border:0;background:none;color:#77849a;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}nav button span{font-size:22px}nav button.active{color:#1769d2;font-weight:bold}
+.page{display:none;padding:12px 18px 20px}.page.active{display:block}.page-title{font-size:22px;margin:8px 0 18px}
+.category-row{display:flex;align-items:center;gap:14px;background:#eef4ff;padding:14px;border-radius:14px;margin-bottom:10px;cursor:pointer}.category-row .emoji{font-size:38px}.category-row strong{flex:1}
+.cart-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #e8edf5}.cart-emoji{font-size:42px;background:#eef4ff;border-radius:12px;padding:10px}.cart-info{flex:1}.qty{display:flex;gap:10px;align-items:center;margin-top:8px}.qty button{border:0;background:#e8f0ff;color:#1769d2;border-radius:7px;padding:5px 10px;font-size:16px}
+.total{display:flex;justify-content:space-between;font-weight:bold;font-size:18px;margin:22px 0}.primary{width:100%;border:0;background:#1769d2;color:white;padding:14px;border-radius:13px;font-size:16px;font-weight:bold;cursor:pointer}
+.profile{text-align:center;padding:20px 0}.avatar{margin:auto;background:#dceaff;color:#1769d2;border-radius:50%;width:90px;height:90px;display:grid;place-items:center;font-size:44px}.profile h2{margin-bottom:5px}.menu{padding:15px 5px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between}
+.empty{text-align:center;padding:45px 10px;color:#78869c}.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#172033;color:white;padding:11px 17px;border-radius:20px;display:none;font-size:13px;z-index:10}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo"><span>🐟</span> FishMart</div><button style="border:0;background:none;font-size:23px;cursor:pointer" onclick="show('cart')">🛒</button></header>
+<main id="home" class="page active" style="padding:0">
+<div class="search">⌕ &nbsp; Cari ikan...</div>
+<div class="banner"><div><h2>Ikan Segar<br>Setiap Hari!</h2><p>Belanja seafood jadi lebih mudah.</p><button class="pill" onclick="show('category')">Belanja sekarang →</button></div><div class="fish">🐠</div></div>
+<section class="section"><div class="section-head"><h3>Kategori</h3><span class="muted" onclick="show('category')">Lihat semua ›</span></div>
+<div class="categories">
+<div class="cat" onclick="show('category')"><b>🐟</b>Ikan Laut</div><div class="cat" onclick="show('category')"><b>🦐</b>Udang</div><div class="cat" onclick="show('category')"><b>🐠</b>Ikan Air Tawar</div><div class="cat" onclick="show('category')"><b>🦑</b>Cumi</div>
+</div></section>
+<section class="section"><div class="section-head"><h3>Produk Terlaris</h3><span class="muted">Pilihan segar</span></div><div class="products" id="homeProducts"></div></section>
+</main>
+<section id="category" class="page"><h2 class="page-title">Kategori Produk</h2>
+<div class="category-row"><span class="emoji">🐟</span><strong>Ikan Laut</strong><span>›</span></div>
+<div class="category-row"><span class="emoji">🦐</span><strong>Udang</strong><span>›</span></div>
+<div class="category-row"><span class="emoji">🐠</span><strong>Ikan Air Tawar</strong><span>›</span></div>
+<div class="category-row"><span class="emoji">🦑</span><strong>Cumi</strong><span>›</span></div>
+<h3 style="margin-top:24px">Semua Produk</h3><div class="products" id="categoryProducts"></div>
+</section>
+<section id="cart" class="page"><h2 class="page-title">Keranjang Saya</h2><div id="cartItems"></div><div id="cartSummary"></div></section>
+<section id="profile" class="page"><h2 class="page-title">Profil Saya</h2><div class="profile"><div class="avatar">👤</div><h2>Pengguna FishMart</h2><div class="muted">pengguna@email.com</div></div>
+<div class="menu">📦 &nbsp; Pesanan Saya <span>›</span></div><div class="menu">📍 &nbsp; Alamat Saya <span>›</span></div><div class="menu">⚙️ &nbsp; Pengaturan <span>›</span></div><div class="menu">❔ &nbsp; Bantuan <span>›</span></div><div class="menu">ℹ️ &nbsp; Tentang Aplikasi <span>›</span></div>
+</section>
+<nav>
+<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Beranda</button>
+<button data-page="category" onclick="show('category')"><span>▦</span>Kategori</button>
+<button data-page="cart" onclick="show('cart')"><span>🛒</span>Keranjang</button>
+<button data-page="profile" onclick="show('profile')"><span>♙</span>Profil</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const products=[
+{name:'Ikan Tuna',price:45000,emoji:'🐟'},
+{name:'Salmon',price:70000,emoji:'🍣'},
+{name:'Udang Segar',price:35000,emoji:'🦐'},
+{name:'Cumi',price:40000,emoji:'🦑'}
+];
+let cart={};
+const rupiah=n=>'Rp '+n.toLocaleString('id-ID');
+function productCards(){return products.map((p,i)=>`<div class="product"><div class="pic">${p.emoji}</div><div class="info"><h4>${p.name}</h4><span class="price">${rupiah(p.price)}</span><button class="add" onclick="add(${i})">+</button></div></div>`).join('')}
+document.getElementById('homeProducts').innerHTML=productCards();
+document.getElementById('categoryProducts').innerHTML=productCards();
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='cart')renderCart();window.scrollTo(0,0)}
+function notify(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1700)}
+function add(i){cart[i]=(cart[i]||0)+1;notify(products[i].name+' ditambahkan ke keranjang')}
+function change(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];renderCart()}
+function renderCart(){let keys=Object.keys(cart);let el=document.getElementById('cartItems'),sum=keys.reduce((s,i)=>s+products[i].price*cart[i],0);if(!keys.length){el.innerHTML='<div class="empty"><div style="font-size:52px">🛒</div><h3>Keranjang masih kosong</h3><p>Yuk, pilih ikan segar favoritmu!</p><button class="primary" onclick="show(\\'home\\')">Mulai Belanja</button></div>';document.getElementById('cartSummary').innerHTML='';return}
+el.innerHTML=keys.map(i=>`<div class="cart-item"><div class="cart-emoji">${products[i].emoji}</div><div class="cart-info"><strong>${products[i].name}</strong><div class="price">${rupiah(products[i].price)}</div><div class="qty"><button onclick="change(${i},-1)">−</button>${cart[i]}<button onclick="change(${i},1)">+</button></div></div></div>`).join('');
+document.getElementById('cartSummary').innerHTML=`<div class="total"><span>Total</span><span>${rupiah(sum)}</span></div><button class="primary" onclick="notify('Pesanan berhasil dibuat! (Demo)')">Checkout</button>`}
+</script>
+</body></html>
